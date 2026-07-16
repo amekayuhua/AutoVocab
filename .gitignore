@@ -1,0 +1,19 @@
+# Python 运行缓存与环境
+__pycache__/
+*.py[cod]
+*$py.class
+.env
+.venv
+env/
+venv/
+ENV/
+.vscode
+
+# 核心敏感配置（绝对不能入库）
+config.json
+
+# 动态生词数据与运行状态
+archive/*.txt
+inbox/*.txt
+output/*.txt
+output/*.csv
