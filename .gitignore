@@ -17,3 +17,6 @@ archive/*.txt
 inbox/*.txt
 output/*.txt
 output/*.csv
+
+# Ignore Windows system files
+desktop.ini
