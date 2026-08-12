@@ -84,7 +84,8 @@ def process_directory():
             if not current_words_raw:
                 return
                 
-            example_text = " ".join(current_example_lines).strip()
+            # 【重要修改】使用换行符 \n 拼接多行例句，保留中英对照的换行格式
+            example_text = "\n".join(current_example_lines).strip()
             
             for cw in current_words_raw:
                 prototype_word = get_prototype(cw)
@@ -95,7 +96,8 @@ def process_directory():
                     existing_example = extracted_data[prototype_word]
                     if example_text and example_text not in existing_example:
                         if existing_example:
-                            extracted_data[prototype_word] = existing_example + " | " + example_text
+                            # 【重要修改】同一单词出现多次时，使用分隔线拉开距离
+                            extracted_data[prototype_word] = existing_example + "\n\n---\n\n" + example_text
                         else:
                             extracted_data[prototype_word] = example_text
 
