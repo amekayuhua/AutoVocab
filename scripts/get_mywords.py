@@ -78,7 +78,6 @@ def fetch_and_export_words():
         print(f"[系统] 开始获取生词本 '{CATEGORY_NAME}' 的单词数据...")
         
         while True:
-            # 严格使用 id 参数以避免路由去法语词库
             url = f"https://api.frdic.com/api/open/v1/studylist/words?language=en&id={CATEGORY_ID}&page={page}&page_size={page_size}"
             
             headers = {

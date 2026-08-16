@@ -20,3 +20,5 @@ output/*.csv
 
 # Ignore Windows system files
 desktop.ini
+
+SKILL.md
