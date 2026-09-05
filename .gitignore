@@ -13,10 +13,11 @@ ENV/
 config.json
 
 # 动态生词数据与运行状态
-archive/*.txt
+archive/*
 inbox/*.txt
 output/*.txt
 output/*.csv
+output/*.log
 
 # Ignore Windows system files
 desktop.ini

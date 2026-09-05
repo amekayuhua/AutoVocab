@@ -4,6 +4,7 @@ import requests
 import json
 import time
 import urllib.parse
+import re
 
 # ================= 导入配置 =================
 # 获取当前脚本所在目录 (scripts)
@@ -61,7 +62,7 @@ def push_words_and_notes():
     word_url = "https://api.frdic.com/api/open/v1/studylist/words"
     word_payload = {
         "language": "en",
-        "category_id": CATEGORY_ID,
+        "id": CATEGORY_ID,
         "words": words_to_process
     }
 
@@ -100,7 +101,7 @@ def push_words_and_notes():
         get_url = f"https://api.frdic.com/api/open/v1/studylist/note?language=en&word={encoded_word}"
         final_note = new_note
         
-        # --- 查重阶段 ---
+    # --- 查重阶段 ---
         try:
             get_resp = requests.get(get_url, headers=headers)
             if get_resp.status_code == 200:
@@ -108,12 +109,17 @@ def push_words_and_notes():
                 if cloud_data:
                     cloud_note = cloud_data.get("note")
                     if cloud_note:
-                        if new_note in cloud_note:
+                        # 【核心修复】使用正则剥离欧路自带的 meta 标签，提取纯净历史笔记
+                        clean_cloud_note = re.sub(r'<!--meta files.*?-->', '', cloud_note).strip()
+                        
+                        if new_note in clean_cloud_note:
                             print(f"  -> [跳过] '{word}' 例句已存在云端。")
                             note_skip_count += 1
                             del extracted_data[word] # 标记完成，移出队列
                             continue
-                        final_note = f"{cloud_note} | {new_note}"
+                        
+                        # 使用清洗后的纯净文本进行拼接
+                        final_note = f"{clean_cloud_note}\n\n---\n\n{new_note}"
         except requests.exceptions.RequestException as e:
             print(f"[警告] 检查 '{word}' 历史笔记时网络异常，此次循环跳过该词，等待下一次重试。")
             note_fail_count += 1
