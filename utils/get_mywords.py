@@ -2,40 +2,17 @@ import requests
 import csv
 import os
 import re
-import json
 
-import os
-import sys
-import json
+from config.settings import config
+from logger import logger
+
 
 # ================= 导入配置 =================
-# 获取当前脚本所在目录 (scripts)
-SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-# 向上推一级，获取项目根目录 (bawords)
-PROJECT_ROOT = os.path.dirname(SCRIPT_DIR)
-
-# 精准定位根目录下的 config.json
-CONFIG_PATH = os.path.join(PROJECT_ROOT, 'config.json')
-
-try:
-    with open(CONFIG_PATH, 'r', encoding='utf-8') as f:
-        config = json.load(f)
-except FileNotFoundError:
-    print(f"[错误] 找不到配置文件: {CONFIG_PATH}")
-    sys.exit(1)
-
-EUDIC_TOKEN = config.get("EUDIC_TOKEN")
-CATEGORY_ID = config.get("CATEGORY_ID")          
-CATEGORY_NAME = config.get("CATEGORY_NAME")  
-
-# 获取工作目录
-WORKSPACE_DIR = config.get("WORKSPACE_DIR", PROJECT_ROOT)
-
-# 将导出的 CSV 数据直接指向 output 目录
-SAVE_DIR = os.path.join(WORKSPACE_DIR, "output")
-
-# 确保 output 目录存在，防止写入时报错
-os.makedirs(SAVE_DIR, exist_ok=True)
+EUDIC_TOKEN = config.eudic_token
+CATEGORY_ID = config.category_id        
+CATEGORY_NAME = config.category_name
+WORKSPACE_DIR = config.workspace
+SAVE_DIR = config.output
 # ============================================
 
 def clean_and_split_exp(raw_exp):
