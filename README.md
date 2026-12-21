@@ -24,7 +24,8 @@
 │   └── eudic_client.py       # 欧路词典 API 客户端
 ├── scripts/
 │   ├── vocab_pusher.py       # 推送与续传逻辑
-│   └── retry_orchestrator.sh # Bash 有限重试脚本（含 403 熔断）
+│   ├── retry_orchestrator.sh # Bash 有限重试脚本（含 403 熔断）
+│   └── notify_telegram.py    # 可选 Telegram 通知脚本
 ├── utils/                    # 日志与辅助工具
 ├── inbox/                    # 待处理笔记目录
 ├── output/                   # 临时队列与输出目录
@@ -41,11 +42,9 @@
    .\.venv\Scripts\python.exe -m pip install -r requirements.txt
    ```
 
-   如需使用 LLM 清洗引擎，请额外安装 `openai` 包（当前 `requirements.txt` 尚未收录）。
-
 2. **配置凭据**：
 
-   复制 `config/config.example.json` 为 `config/config.json`，填入欧路词典 `eudic_token`、`category_id`、`category_name`，并按需选择 `clean_method`（`spacy` 或 `llm`）及 `eudic_proxy`（不需要代理时设为 `null`）。
+   复制 `config/config.example.json` 为 `config/config.json`，填入欧路词典 `eudic_token`、`category_id`、`category_name`，并按需选择 `clean_method`（`spacy` 或 `llm`）、`eudic_proxy`（不需要代理时设为 `null`）以及可选的 `telegram` 通知配置。
 
    > 请勿将真实凭据提交到版本库。
 
@@ -77,4 +76,4 @@
 
 - 若 `output/temp.txt` 仍有未完成条目，再次运行 `main.py` 会优先续传；续传未完成前不会处理新笔记。
 - 原始笔记在待推送数据成功写入 `output/temp.txt` 后移入 `archive/`。
-- `scripts/vocab_pusher.py` 为推送组件入口；`scripts/vocab_cleaner.py` 与 `scripts/word_pusher.py` 为历史脚本，日常请使用根目录的 `main.py`。
+- `scripts/vocab_pusher.py` 为推送组件入口；日常流程请统一使用根目录的 `main.py`。

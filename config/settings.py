@@ -12,6 +12,11 @@ class LLMConfig(BaseModel):
     timeout: int
     max_workers: int
 
+class TelegramConfig(BaseModel):
+    bot_token: str
+    chat_id: str
+    proxy: str | None = Field(default="http://127.0.0.1:7890")
+
 class Config(BaseModel):
     '''
     from config.json
@@ -20,7 +25,9 @@ class Config(BaseModel):
     category_id: str
     category_name: str
     clean_method: str = Field(default="spacy")
+    eudic_proxy: str | None = Field(default="http://127.0.0.1:7890")
     llm_config: LLMConfig
+    telegram: TelegramConfig | None = None
     
     '''
     project intel

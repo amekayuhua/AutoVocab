@@ -5,6 +5,10 @@ from openai import OpenAI
 
 from utils.logger import logger
 from .base import BaseCleaner
+from .spacycleaner import SpacyCleaner
+
+
+SPACY_FALLBACK_FAILURE_RATIO = 0.5
 
 
 class LLMCleaner(BaseCleaner):
@@ -89,7 +93,8 @@ class LLMCleaner(BaseCleaner):
         fallback_mapping = {w: w for w in raw_words}
         return {
             "cleaned_mapping": fallback_mapping,
-            "sentence": sentence
+            "sentence": sentence,
+            "_llm_failed": True,
         }
 
     def clean_words(self, task_list: list) -> list:
@@ -117,6 +122,25 @@ class LLMCleaner(BaseCleaner):
                     result_list.append(result)
                 except Exception as e:
                     logger.error(f"线程执行发生致命异常: {e}")
+                    task = future_to_task[future]
+                    result_list.append({
+                        "cleaned_mapping": {
+                            word: word for word in task.get("raw_words", [])
+                        },
+                        "sentence": task.get("sentence", ""),
+                        "_llm_failed": True,
+                    })
+
+        failed_count = sum(
+            bool(result.pop("_llm_failed", False)) for result in result_list
+        )
+        failure_ratio = failed_count / len(task_list)
+        if failure_ratio >= SPACY_FALLBACK_FAILURE_RATIO:
+            logger.warning(
+                f"LLM 清洗失败比例达到 {failure_ratio:.0%} "
+                f"({failed_count}/{len(task_list)})，改用 spaCy 重新清洗整批任务。"
+            )
+            return SpacyCleaner().clean_words(task_list)
 
         logger.info(f"LLMCleaner 并发清洗完成，成功处理 {len(result_list)} 个区块。")
         return result_list

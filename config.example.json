@@ -1,6 +1,0 @@
-{
-  "EUDIC_TOKEN": "填入你的apikey",
-  "CATEGORY_ID": "填入你的生词本id",
-  "CATEGORY_NAME": "填入你的生词本名字",
-  "WORKSPACE_DIR": "填入本项目目录的绝对路径"
-}

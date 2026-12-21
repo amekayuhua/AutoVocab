@@ -52,7 +52,7 @@ def fetch_and_export_words():
         total_fetched = 0
         page_size = 100
         
-        print(f"[系统] 开始获取生词本 '{CATEGORY_NAME}' 的单词数据...")
+        logger.info(f"[系统] 开始获取生词本 '{CATEGORY_NAME}' 的单词数据...")
         
         while True:
             url = f"https://api.frdic.com/api/open/v1/studylist/words?language=en&id={CATEGORY_ID}&page={page}&page_size={page_size}"
@@ -66,16 +66,16 @@ def fetch_and_export_words():
                 response = requests.get(url, headers=headers)
                 
                 if response.status_code != 200:
-                    print(f"[错误] 请求被服务器拒绝。发生于抓取第 {page} 页时。")
-                    print(f"[错误] HTTP 状态码: {response.status_code}")
-                    print(f"[错误] 接口原始返回信息: {response.text}")
-                    print(f"[诊断] 抓取流程已安全中断。")
+                    logger.error(f"[错误] 请求被服务器拒绝。发生于抓取第 {page} 页时。")
+                    logger.error(f"[错误] HTTP 状态码: {response.status_code}")
+                    logger.error(f"[错误] 接口原始返回信息: {response.text}")
+                    logger.info(f"[诊断] 抓取流程已安全中断。")
                     break
                     
                 data = response.json().get("data", [])
                 
                 if not data:
-                    print("[系统] 当前页未返回数据，抓取结束。")
+                    logger.info("[系统] 当前页未返回数据，抓取结束。")
                     break
                     
                 for item in data:
@@ -90,27 +90,27 @@ def fetch_and_export_words():
                     writer.writerow([word, exp, extension, star, add_time])
                     total_fetched += 1
                     
-                print(f"[系统] 成功抓取第 {page} 页，当前页提取 {len(data)} 个单词，已累计处理 {total_fetched} 个单词。")
+                logger.info(f"[系统] 成功抓取第 {page} 页，当前页提取 {len(data)} 个单词，已累计处理 {total_fetched} 个单词。")
                 
                 # 提前中止逻辑，防止 400 越界报错
                 if len(data) < page_size:
-                    print("[系统] 已触及生词本数据末尾，自动停止分页请求。")
+                    logger.info("[系统] 已触及生词本数据末尾，自动停止分页请求。")
                     break
 
                 page += 1
                 
                 if page > 50:
-                    print("[系统] 触发安全限制：已达到最大分页数(50页)，强制停止。")
+                    logger.warning("[系统] 触发安全限制：已达到最大分页数(50页)，强制停止。")
                     break
                     
             except requests.exceptions.RequestException as e:
-                print(f"[错误] 网络层级崩溃或连接超时，详细原因: {e}")
+                logger.error(f"[错误] 网络层级崩溃或连接超时，详细原因: {e}")
                 break
                 
-        print("\n----------------------------------------")
-        print(f"[结果] 数据导出完毕！共成功提取 {total_fetched} 个单词。")
-        print(f"[结果] 文件保存路径: {file_path}")
-        print("----------------------------------------")
+        logger.info("\n----------------------------------------")
+        logger.info(f"[结果] 数据导出完毕！共成功提取 {total_fetched} 个单词。")
+        logger.info(f"[结果] 文件保存路径: {file_path}")
+        logger.info("----------------------------------------")
 
 if __name__ == "__main__":
     fetch_and_export_words()

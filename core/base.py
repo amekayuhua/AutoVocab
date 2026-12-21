@@ -169,13 +169,21 @@ class BaseCleaner(ABC):
                         # 使用排版分隔符拼接多个不同的例句
                         extracted_data[prototype_word] = f"{existing_sentence}\n\n---\n\n{sentence}"
 
+        if not extracted_data:
+            logger.warning("没有生成有效的单词与例句，原始笔记保留在 inbox 中。")
+            return
+
         # 2. 将最终的字典数据导出为 JSON 临时文件
         temp_file_path = self.output / "temp.txt"
+        temporary_path = temp_file_path.with_name(f"{temp_file_path.name}.tmp")
         try:
-            with open(temp_file_path, 'w', encoding='utf-8') as f:
+            with open(temporary_path, 'w', encoding='utf-8') as f:
                 json.dump(extracted_data, f, ensure_ascii=False, indent=4)
+            temporary_path.replace(temp_file_path)
             logger.info(f"聚合完成！共提取 {len(extracted_data)} 个独立原型，结果已保存至: {temp_file_path.name}")
         except Exception as e:
+            if temporary_path.exists():
+                temporary_path.unlink()
             logger.error(f"写入 {temp_file_path.name} 时发生严重错误: {e}")
             return  # 写入失败则直接阻断，绝对不能执行后续的归档操作
             

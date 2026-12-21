@@ -1,14 +1,14 @@
 #!/bin/bash
-# Autovocab Step 2 retry orchestrator (run from project root, or pass root as $1)
-# Automates the manual loop: sleep 10 -> re-run word_pusher.py -> max 10 retries,
-# 403 circuit breaker, GBK log decoding, final temp.txt state report.
+# Optional Bash helper for retrying pending uploads (run from project root).
+# Re-runs main.py --push-only every 10 seconds, up to 10 times, with a 403
+# circuit breaker and a final temp.txt state report.
 # Usage: bash scripts/retry_orchestrator.sh [/path/to/project/root]
 set -u
 ROOT="${1:-$(pwd)}"
 cd "$ROOT" || { echo "cannot cd to $ROOT"; exit 1; }
 
 VENV_PY=".venv/Scripts/python.exe"   # Windows-created venv: use Scripts/python.exe (WSL interop); .venv/bin/python does NOT exist
-PUSHER="scripts/word_pusher.py"
+PUSHER="main.py"
 MAX_RETRIES=10
 LOG=/tmp/pusher_log.txt
 
@@ -22,7 +22,7 @@ while [ -f output/temp.txt ]; do
   echo "=== RETRY $retry / $MAX_RETRIES : sleeping 10s ==="
   sleep 10
   echo "=== RUN $retry ==="
-  PYTHONIOENCODING=utf-8 "$VENV_PY" "$PUSHER" > "$LOG" 2>&1
+  PYTHONIOENCODING=utf-8 "$VENV_PY" "$PUSHER" --push-only > "$LOG" 2>&1
   rc=$?
   echo "exit_code=$rc"
   # 403 circuit breaker — stop everything immediately

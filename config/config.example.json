@@ -3,6 +3,7 @@
   "category_id": "category_id",
   "category_name": "name",
   "clean_method": "spacy",
+  "eudic_proxy": "http://127.0.0.1:7890",
 
   "llm_config": {
     "model": "model",
@@ -11,5 +12,11 @@
     "temperature": "temperature",
     "timeout": "timeout",
     "max_workers": "max_workers"
+  },
+
+  "telegram": {
+    "bot_token": "bot_token",
+    "chat_id": "chat_id",
+    "proxy": "http://127.0.0.1:7890"
   }
 }
